@@ -1,0 +1,427 @@
+BGP_Path_Attributes
+
+R1
+enable
+configure terminal
+hostname R1
+interface gig0/0
+ip address 10.1.12.1 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.1.14.1 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 1.1.1.1 255.0.0.0
+exit
+interface loopback 1
+ip address 11.11.11.11 255.255.255.0
+exit
+interface loopback 10
+ip address 10.1.1.1 255.255.255.0
+exit
+router eigrp 1
+network 10.1.1.0 0.0.0.255
+network 10.1.12.0 0.0.0.255
+exit
+router bgp 10
+network 1.0.0.0
+network 11.11.11.0 mask 255.255.255.0
+neighbor 10.1.14.4 remote-as 40
+neighbor 10.2.2.2 remote-as 10
+neighbor 10.2.2.2 update-source loopback 10
+neighbor 10.2.2.2 next-hop-self
+exit
+
+R2
+enable
+configure terminal
+hostname R2
+interface gig0/0
+ip address 10.1.12.2 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.1.23.2 255.255.255.0
+no shutdown
+exit
+interface gig0/2
+ip address 10.1.25.2 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 2.2.2.2 255.0.0.0
+exit
+interface loopback 1
+ip address 22.22.22.22 255.255.255.0
+exit
+interface loopback 10
+ip address 10.2.2.2 255.255.255.0
+exit
+router eigrp 1
+network 10.2.2.0 0.0.0.255
+network 10.1.12.0 0.0.0.255
+network 10.1.23.0 0.0.0.255
+exit
+router bgp 10
+network 2.0.0.0
+network 22.22.22.0 mask 255.255.255.0
+neighbor 10.1.25.5 remote-as 50
+neighbor 10.1.1.1 remote-as 10
+neighbor 10.1.1.1 update-source loopback 10
+neighbor 10.1.1.1 next-hop-self
+neighbor 10.1.1.1 route-reflector-client
+neighbor 10.3.3.3 remote-as 10
+neighbor 10.3.3.3 update-source loopback 10
+neighbor 10.3.3.3 next-hop-self
+neighbor 10.3.3.3 route-reflector-client
+exit
+
+R3
+enable
+configure terminal
+hostname R3
+interface gig0/0
+ip address 10.1.23.3 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.1.37.3 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 3.3.3.3 255.0.0.0
+exit
+interface loopback 1
+ip address 33.33.33.33 255.255.255.0
+exit
+interface loopback 10
+ip address 10.3.3.3 255.255.255.0
+exit
+router eigrp 1
+network 10.3.3.0 0.0.0.255
+network 10.1.23.0 0.0.0.255
+exit
+router bgp 10
+network 3.0.0.0
+network 33.33.33.0 mask 255.255.255.0
+neighbor 10.1.37.7 remote-as 40
+neighbor 10.2.2.2 remote-as 10
+neighbor 10.2.2.2 update-source loopback 10
+neighbor 10.2.2.2 next-hop-self
+exit
+
+R4
+enable
+configure terminal
+hostname R4
+interface gig0/0
+ip address 10.1.14.4 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.1.47.4 255.255.255.0
+no shutdown
+standby version 2
+standby 1 ip 10.1.47.1
+standby 1 priority 110
+standby 1 preempt
+standby 1 track 1 decrement 20
+exit
+track 1 interface gig0/0 line-protocol
+exit
+interface loopback 0
+ip address 4.4.4.4 255.0.0.0
+exit
+interface loopback 1
+ip address 44.44.44.44 255.255.255.0
+exit
+router bgp 40
+network 4.0.0.0
+network 44.44.44.0 mask 255.255.255.0
+neighbor 10.1.14.1 remote-as 10
+redistribute static
+exit
+ip route 8.8.8.8 255.255.255.255 10.1.47.8
+ip route 88.88.88.0 255.255.255.0 10.1.47.8
+
+R5
+enable
+configure terminal
+hostname R5
+interface gig0/0
+ip address 10.1.25.5 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 5.5.5.5 255.0.0.0
+exit
+interface loopback 1
+ip address 55.55.55.55 255.255.255.0
+exit
+router bgp 50
+network 5.0.0.0
+network 55.55.55.0 mask 255.255.255.0
+neighbor 10.1.25.2 remote-as 10
+exit
+
+R7
+enable
+configure terminal
+hostname R7
+interface gig0/0
+ip address 10.1.37.7 255.255.255.0
+no shutdown
+exit
+interface gig0/1
+ip address 10.1.47.7 255.255.255.0
+no shutdown
+standby version 2
+standby 1 ip 10.1.47.1
+exit
+interface gig0/2
+ip address 10.1.79.7 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 7.7.7.7 255.0.0.0
+exit
+interface loopback 1
+ip address 77.77.77.77 255.255.255.0
+exit
+router bgp 40
+network 7.0.0.0
+network 77.77.77.0 mask 255.255.255.0
+neighbor 10.1.37.3 remote-as 10
+neighbor 10.1.79.9 remote-as 90
+redistribute static
+exit
+ip route 8.8.8.8 255.255.255.255 10.1.47.8
+ip route 88.88.88.0 255.255.255.0 10.1.47.8
+
+R8
+enable 
+configure terminal
+hostname R8
+interface gig0/0
+ip address 10.1.47.8 255.255.255.0
+no shutdown
+exit
+interface loopback 0
+ip address 8.8.8.8 255.0.0.0
+exit
+interface loopback 1
+ip address 88.88.88.88 255.255.255.0
+exit
+ip route 0.0.0.0 0.0.0.0 10.1.47.1
+
+
+R9
+enable
+configure terminal
+hostname R9
+interface gig0/0
+ip address 10.1.79.9 255.255.255.0
+no shutdown
+exit
+interface Loopback 0
+ip address 9.9.9.9 255.0.0.0
+exit
+interface Loopback 1
+ip address 99.99.99.99 255.255.255.0
+exit
+router bgp 90
+network 9.0.0.0
+network 99.99.99.0 mask 255.255.255.0
+neighbor 10.1.79.7 remote-as 40
+exit
+
+-Local Preference Attribute
+
+- It is exchanged in in/out direction between IBGP neighbors
+- It is exchanged only in "in" direction between eBGP neighbors because it is local to AS
+- it's purpose is to control the outbound traffic going towards particular AS
+- It is set on incoming routes from eBGP neighbors and propagates to all internal BGP neighbors
+- It's default value is 100 within AS, on eBGP it is 0.
+- Higher the LP, better it is.
+
+Requirement: Configure AS10 such that it prefers the link for prefix 8.8.8.8/32 between R3-R7 for traffic leaving AS10 towards AS40.
+
+R3
+ip prefix-list prefix_8.8.8.8 permit 8.8.8.8/32
+route-map LP permit 10
+match ip address prefix-list prefix_8.8.8.8
+set local-preference 200
+exit
+route-map LP premit 20
+exit
+router bgp 10 
+neighbor 10.1.37.7 route-map LP_200 in 
+
+
+-MED: Multi-Exit Discriminator
+
+- It is exchanged between eBGP neighbors
+- It's purpose is to control incoming traffic coming to your autonomous system.
+- It is set on the outbound route towards the eBGP neighbors
+- By default it's value is 0.
+- Lower the MED, better it is.
+
+Requirement: Configure AS40 such that it prefers the link between R1-R4 for traffic entering into AS40 from AS10.
+
+R7
+route-map MED_200 permit 10
+set metric 200
+exit
+router bgp 40
+neighbor 10.1.37.3 route-map MED_200 out
+
+
+-Weight
+
+
+- it is a Cisco prop. and best attribute among all
+- It is not exchanged between eBGP neighbors because it is local to router.
+- It is used to control outbound traffic leaving the local router.
+- It is set on incoming routes towards my local router.
+- By default it's value is 32768 for local routes and by default it's value is 0 for remote routes
+- Higher the weight, better it is.
+
+Requirement: Configure R3 in AS10 so that it prefers the link between R3-R7 to reach prefixes in AS40.
+
+route-map weight_200 permit 10
+set weight 200
+exit
+router bgp 10
+neighbor 10.1.37.7 route-map weight_200 in
+
+-AS Path Prepand
+
+- This is the only attribute that controls both incoming and outgoing traffic manipulation.
+- Once you apply the AS-PATH, it is propagated throughout the global domain.
+- You can always manipulate traffic by prepending the AS-PATH
+- Always set your own AS number if you are prepending an AS to manipulate the traffic for outgoing routes(Means for incoming traffic)
+- Shorter the AS Path, Better it is.
+
+Requirement: Traffic for R8-R5 or R5-R8 should take the R1-R4 link using AS-PATH Attribute, and work on it for just for 8.8.8.8 and 5.5.5.5 prefix.
+
+R7
+ip prefix-list PL_8.8.8.8_32 permit 8.8.8.8/32
+route-map RM_ASPATH_PREPAND premit 10
+match ip address prefix-list PL_8.8.8.8_32 
+set as-path prepand 40 40 40
+exit
+route-map RM_ASPATH_PREPAND premit 20
+exit
+router bgp 40
+neighbor 10.1.37.3 route-map RM_ASPATH_PREPEND out
+
+R3
+ip prefix-list PL_5.5.5.5_32 permit 5.0.0.0/8
+route-map RM_ASPATH_PREPAND premit 10
+match ip address prefix-list PL_5.5.5.5_32 
+set as-path prepand 10 10 10
+exit
+route-map RM_ASPATH_PREPAND premit 20
+exit
+router bgp 10
+neighbor 10.1.37.7 route-map RM_ASPATH_PREPEND out
+
+Community Attribute
+
+No-Export Community Attribute
+- It is one of the community attribute that allows you to indicate to eBGP neighbors that the route should not be exported out of their AS.
+- eBGP neighbor can forward this route with no-export community set to other ibgp neighbors but not to any other ebgp neighbors.
+
+
+Requirement: AS10 needs to limit the propagation of 5.0.0.0/8 network to AS40 only. AS40 should not export this route outside it's AS.
+
+
+Make connectivity between R7-R9 and R4-R7 up:
+
+R4
+router bgp 40
+neighbor 10.1.47.7 remote-as 40
+neighbor 10.1.47.7 next-hop-self
+neighbor 10.1.47.7 send-community
+
+R7
+router bgp 40
+neighbor 10.1.47.4 remote-as 40
+neighbor 10.1.47.4 next-hop-self
+neighbor 10.1.47.4 send-community
+neighbor 10.1.79.9 remote-as 90
+
+R9
+router bgp 90
+neighbor 10.1.79.7 remote-as 40
+network 9.0.0.0
+network 99.99.99.0 mask 255.255.255.0
+
+Configure R1 to send no-export community for prefix 5.0.0.0/8
+
+R1
+
+ip prefix-list PL_5.0.0.0_8 seq 5 permit 5.0.0.0/8
+route-map setnoexport permit 10
+match ip address prefix-list PL_5.0.0.0_8
+set community no-export
+exit
+route-map setnoexport permit 20
+exit
+router bgp 10
+neighbor 10.1.14.4 route-map setnoexport out
+neighbor 10.1.14.4 send-community
+
+Before:
+
+R9#traceroute 5.5.5.5 source 9.9.9.9
+Type escape sequence to abort.
+Tracing the route to 5.5.5.5
+VRF info: (vrf in name/id, vrf out name/id)
+  1 10.1.79.7 1 msec 2 msec 3 msec
+  2 10.1.47.4 5 msec 4 msec 5 msec
+  3 10.1.14.1 7 msec 6 msec 6 msec
+  4 10.1.12.2 6 msec 7 msec 8 msec
+  5 10.1.25.5 6 msec *  12 msec
+
+After:
+R9#sh ip bgp 5.5.5.5
+% Network not in table
+
+No-Advertise Community
+
+Don't even advertise to any IBGP/eBGP peers.
+
+R1
+
+ip prefix-list PL_55.55.55.0_24 seq 5 permit 55.55.55.0/24
+route-map setnoadvertise permit 10
+match ip address prefix-list PL_55.55.55.0/24
+set community no-advertise
+exit
+route-map setnoadvertise permit 20
+exit
+router bgp 10
+neighbor 10.1.14.4 route-map setnoadvertise out
+neighbor 10.1.14.4 send-community
+
+
+Before Trace:
+
+R9#traceroute 55.55.55.55 source 9.9.9.9
+Type escape sequence to abort.
+Tracing the route to 55.55.55.55
+VRF info: (vrf in name/id, vrf out name/id)
+  1 10.1.79.7 2 msec 1 msec 2 msec
+  2 10.1.47.4 4 msec 4 msec 7 msec
+  3 10.1.14.1 6 msec 5 msec 6 msec
+  4 10.1.12.2 7 msec 7 msec 6 msec
+  5 10.1.25.5 6 msec *  11 msec
+
+After Trace:
+
+R9#sh ip bgp 55.55.55.55
+% Network not in table
+
